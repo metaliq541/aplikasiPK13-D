@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perumahan PK 13 Blok D - Sistem Informasi Warga & Kas IPL</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display for elegant accents -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            900: '#063f2f',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            50: '#fbf8f1',
+                            100: '#f5eedc',
+                            200: '#ead9b3',
+                            300: '#dec083',
+                            400: '#d1a354',
+                            500: '#c58b33',
+                            600: '#a86e26',
+                            700: '#865221',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar & utility animations */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8fafc;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #d1a354 0%, #a86e26 100%);
+        }
+        .emerald-gold-border {
+            border: 2px solid #d1a354;
+            box-shadow: 0 4px 20px -2px rgba(209, 163, 84, 0.25);
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-emerald-950 text-white shadow-lg border-b-2 border-gold-400 sticky top-0 z-30 no-print">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- Brand & Logo -->
+            <div class="flex items-center gap-3">
+                <div class="relative w-14 h-12 sm:w-16 sm:h-14 rounded-xl overflow-hidden emerald-gold-border bg-[#f6f3ec] flex-shrink-0 flex items-center justify-center p-0.5 shadow-md">
+                    <img id="headerLogo" src="logo D.png" alt="Logo Pesona Kahuripan 13 Blok D" 
+                         onerror="this.style.display='none'; document.getElementById('headerLogoFallback').classList.remove('hidden');"
+                         class="w-full h-full object-contain">
+                    <!-- Fallback Emblem SVG if image path isn't resolved in preview -->
+                    <div id="headerLogoFallback" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-emerald-950 to-emerald-900 text-gold-300 rounded-lg p-1 text-center">
+                        <span class="font-serif font-extrabold text-sm leading-none text-gold-400">D</span>
+                        <span class="font-serif font-bold text-[8px] leading-tight tracking-tight mt-0.5">PK 13</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-serif font-bold text-base sm:text-xl text-gold-300 tracking-wide leading-tight">
+                            PESONA KAHURIPAN 13 <span class="text-white font-sans text-xs sm:text-sm font-semibold">BLOK D</span>
+                        </h1>
+                        <span id="roleBadge" class="text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-800 text-emerald-200 border border-emerald-700">
+                            Mode Warga
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-emerald-200/90 italic line-clamp-1">
+                        "Rukun Warganya, Aman Lingkungannya, Nyaman Huniannya"
+                    </p>
+                </div>
+            </div>
+
+            <!-- Admin Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button id="btnAdminSettings" onclick="openSettingsModal()" class="hidden p-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-gold-300 border border-emerald-700 transition" title="Pengaturan Admin">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+                <button id="btnToggleAdmin" onclick="handleAdminButtonClick()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-sm gold-gradient text-white hover:opacity-95">
+                    <i id="adminBtnIcon" data-lucide="lock" class="w-4 h-4"></i>
+                    <span id="adminBtnText">Masuk Admin</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="bg-emerald-900/95 border-t border-emerald-800/80 overflow-x-auto">
+            <div class="max-w-6xl mx-auto px-2 sm:px-4 flex space-x-1 sm:space-x-2">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab active flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-gold-400 text-gold-300 whitespace-nowrap transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Ringkasan</span>
+                </button>
+                <button onclick="switchTab('warga')" id="tab-warga" class="nav-tab flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-emerald-200 hover:text-white whitespace-nowrap transition">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Data Warga</span>
+                </button>
+                <button onclick="switchTab('ipl')" id="tab-ipl" class="nav-tab flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-emerald-200 hover:text-white whitespace-nowrap transition">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <span>Pembayaran IPL</span>
+                </button>
+                <button onclick="switchTab('keuangan')" id="tab-keuangan" class="nav-tab flex items-center gap-2 px-3.5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-emerald-200 hover:text-white whitespace-nowrap transition">
+                    <i data-lucide="book-open-check" class="w-4 h-4"></i>
+                    <span>Laporan Keuangan</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+        
+        <!-- Loading State -->
+        <div id="loadingBanner" class="mb-4 p-3 rounded-xl bg-gold-50 border border-gold-200 text-gold-700 text-xs sm:text-sm flex items-center justify-center gap-2">
+            <div class="w-4 h-4 border-2 border-gold-600 border-t-transparent rounded-full animate-spin"></div>
+            <span>Menghubungkan ke server data PK 13 Blok D...</span>
+        </div>
+
+        <!-- TAB 1: DASHBOARD / RINGKASAN -->
+        <section id="view-dashboard" class="space-y-6">
+            <!-- Hero Banner Card -->
+            <div class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-850 rounded-2xl p-5 sm:p-7 text-white shadow-md border border-gold-400/40 relative overflow-hidden">
+                <div class="relative z-10 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+                    <div class="w-32 h-24 sm:w-40 sm:h-28 rounded-2xl overflow-hidden emerald-gold-border bg-[#f6f3ec] flex-shrink-0 shadow-xl flex items-center justify-center p-1.5">
+                        <img id="heroLogo" src="1000480919.png" alt="Logo Perumahan Pesona Kahuripan 13 Blok D" 
+                             onerror="this.style.display='none'; document.getElementById('heroLogoFallback').classList.remove('hidden');"
+                             class="w-full h-full object-contain">
+                        <div id="heroLogoFallback" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-emerald-950 to-emerald-900 text-gold-300 rounded-xl p-2 text-center">
+                            <span class="font-serif font-extrabold text-3xl leading-none text-gold-400">D</span>
+                            <span class="font-serif font-bold text-[10px] leading-tight mt-1">PESONA KAHURIPAN 13</span>
+                            <span class="text-[9px] text-gold-200 tracking-widest">BLOK D</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 space-y-2">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-200 text-xs font-medium">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-gold-300"></i>
+                            <span>Portal Transparansi Warga & Pengurus</span>
+                        </div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">
+                            Paguyuban Warga <span class="text-gold-300">Pesona Kahuripan 13 Blok D</span>
+                        </h2>
+                        <p class="text-emerald-100/90 text-sm sm:text-base max-w-2xl">
+                            "Rukun Warganya, Aman Lingkungannya, Nyaman Huniannya" — Pantau data kependudukan, status iuran pengelolaan lingkungan (IPL), serta laporan kas secara transparan.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Total Saldo Kas -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Saldo Kas</span>
+                        <div class="p-2 rounded-xl bg-emerald-50 text-emerald-800">
+                            <i data-lucide="landmark" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="dashSaldoKas" class="text-2xl font-bold text-emerald-900">Rp 0</div>
+                        <p class="text-xs text-slate-500 mt-1">Akumulasi bersih kas paguyuban</p>
+                    </div>
+                </div>
+
+                <!-- Pemasukan Bulan Ini -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pemasukan Bulan Ini</span>
+                        <div class="p-2 rounded-xl bg-green-50 text-green-700">
+                            <i data-lucide="arrow-down-left" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="dashPemasukanBulan" class="text-2xl font-bold text-green-700">Rp 0</div>
+                        <p id="dashLabelBulan1" class="text-xs text-slate-500 mt-1">IPL & Pemasukan lain</p>
+                    </div>
+                </div>
+
+                <!-- Pengeluaran Bulan Ini -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pengeluaran Bulan Ini</span>
+                        <div class="p-2 rounded-xl bg-rose-50 text-rose-700">
+                            <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div id="dashPengeluaranBulan" class="text-2xl font-bold text-rose-700">Rp 0</div>
+                        <p id="dashLabelBulan2" class="text-xs text-slate-500 mt-1">Operasional keamanan & kebersihan</p>
+                    </div>
+                </div>
+
+                <!-- Kepatuhan IPL Bulan Berjalan -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">IPL Bulan Berjalan</span>
+                        <div class="p-2 rounded-xl bg-gold-50 text-gold-600">
+                            <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="flex items-baseline gap-2">
+                            <span id="dashPersenIpl" class="text-2xl font-bold text-gold-600">0%</span>
+                            <span id="dashCountIpl" class="text-xs font-medium text-slate-500">(0/0 KK)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
+                            <div id="dashBarIpl" class="gold-gradient h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pengumuman & Info Cepat -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Pengumuman Pengurus -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 rounded-xl bg-gold-100 text-gold-700">
+                                <i data-lucide="megaphone" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-800">Pengumuman Pengurus Blok D</h3>
+                        </div>
+                        <button onclick="openPengumumanModal()" class="admin-only hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-900 text-gold-300 hover:bg-emerald-800 transition flex items-center gap-1">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            <span>Edit Info</span>
+                        </button>
+                    </div>
+                    <div class="p-4 rounded-xl bg-gold-50/70 border border-gold-200/80 text-slate-700 text-sm leading-relaxed space-y-2">
+                        <p id="pengumumanText" class="whitespace-pre-line">Memuat pengumuman...</p>
+                        <div class="pt-2 border-t border-gold-200/60 flex items-center justify-between text-xs text-slate-500">
+                            <span>Pengurus Paguyuban PK 13 Blok D</span>
+                            <span id="pengumumanUpdated">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Hunian -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <div class="p-2 rounded-xl bg-emerald-50 text-emerald-800">
+                                <i data-lucide="home" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-800">Statistik Hunian</h3>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <span class="text-sm text-slate-600">Total Kepala Keluarga</span>
+                                <span id="statTotalWarga" class="font-bold text-slate-900">0 KK</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <span class="text-sm text-slate-600">Status Tetap (Pemilik)</span>
+                                <span id="statWargaTetap" class="font-bold text-emerald-800">0 KK</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <span class="text-sm text-slate-600">Status Kontrak / Sewa</span>
+                                <span id="statWargaKontrak" class="font-bold text-gold-600">0 KK</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 text-center">
+                        <button onclick="switchTab('ipl')" class="w-full py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-850 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <span>Cek Status IPL Warga</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: DATA WARGA -->
+        <section id="view-warga" class="hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Daftar Warga PK 13 Blok D</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Data Kepala Keluarga dan status hunian aktif.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <!-- Search Box -->
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="searchWargaInput" oninput="renderWargaTable()" placeholder="Cari nama atau no. rumah..." 
+                                   class="w-full sm:w-64 pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                        </div>
+                        <!-- Add Warga Button (Admin Only) -->
+                        <button onclick="openWargaModal()" class="admin-only hidden px-4 py-2 rounded-xl gold-gradient text-white text-sm font-semibold shadow-sm hover:opacity-95 transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Tambah Warga</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-950 text-gold-200 text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-4 font-semibold">No. Rumah</th>
+                                <th class="py-3.5 px-4 font-semibold">Nama Kepala Keluarga</th>
+                                <th class="py-3.5 px-4 font-semibold">Status Huni</th>
+                                <th class="py-3.5 px-4 font-semibold">No. WA / HP</th>
+                                <th class="admin-only hidden py-3.5 px-4 font-semibold text-right">Aksi Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="wargaTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PEMBAYARAN IPL -->
+        <section id="view-ipl" class="hidden space-y-5">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Status Pembayaran IPL Bulanan</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Iuran Pengelolaan Lingkungan untuk keamanan, kebersihan & fasilitas Blok D.</p>
+                    </div>
+
+                    <!-- Filter Tahun & Bulan -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                            <i data-lucide="calendar" class="w-4 h-4 text-emerald-800"></i>
+                            <select id="iplMonthSelect" onchange="renderIplTable()" class="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none">
+                                <option value="01">Januari</option>
+                                <option value="02">Februari</option>
+                                <option value="03">Maret</option>
+                                <option value="04">April</option>
+                                <option value="05">Mei</option>
+                                <option value="06">Juni</option>
+                                <option value="07">Juli</option>
+                                <option value="08">Agustus</option>
+                                <option value="09">September</option>
+                                <option value="10">Oktober</option>
+                                <option value="11">November</option>
+                                <option value="12">Desember</option>
+                            </select>
+                            <select id="iplYearSelect" onchange="renderIplTable()" class="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none border-l border-slate-300 pl-2">
+                                <option value="2025">2025</option>
+                                <option value="2026" selected>2026</option>
+                                <option value="2027">2027</option>
+                            </select>
+                        </div>
+
+                        <select id="iplStatusFilter" onchange="renderIplTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-gold-400">
+                            <option value="ALL">Semua Status</option>
+                            <option value="LUNAS">Sudah Lunas</option>
+                            <option value="BELUM">Belum Bayar</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Summary Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                    <div>
+                        <span class="text-xs text-slate-500 block">Tarif IPL Default</span>
+                        <span id="iplDefaultNominalDisplay" class="font-bold text-emerald-900 text-sm sm:text-base">Rp 100.000</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block">Sudah Lunas</span>
+                        <span id="iplSummaryLunas" class="font-bold text-green-700 text-sm sm:text-base">0 Warga</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block">Belum Bayar</span>
+                        <span id="iplSummaryBelum" class="font-bold text-rose-600 text-sm sm:text-base">0 Warga</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 block">Terkumpul Periode Ini</span>
+                        <span id="iplSummaryTotalUang" class="font-bold text-gold-700 text-sm sm:text-base">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- IPL Table -->
+                <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-950 text-gold-200 text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-4 font-semibold">No. Rumah</th>
+                                <th class="py-3.5 px-4 font-semibold">Nama Warga</th>
+                                <th class="py-3.5 px-4 font-semibold">Nominal</th>
+                                <th class="py-3.5 px-4 font-semibold">Status</th>
+                                <th class="py-3.5 px-4 font-semibold">Tanggal Bayar</th>
+                                <th class="admin-only hidden py-3.5 px-4 font-semibold text-right">Aksi Admin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="iplTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: LAPORAN KEUANGAN -->
+        <section id="view-keuangan" class="hidden space-y-5">
+            <!-- Print-Only Official Header with Logo -->
+            <div class="hidden print-only border-b-2 border-emerald-950 pb-4 mb-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-24 h-18 rounded-xl border border-gold-500 bg-[#f6f3ec] p-1 flex items-center justify-center">
+                        <img src="1000480919.png" alt="Logo PK 13 Blok D" class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h1 class="font-serif font-bold text-xl text-emerald-950">PAGUYUBAN WARGA PESONA KAHURIPAN 13 - BLOK D</h1>
+                        <p class="text-xs text-slate-600 italic">"Rukun Warganya, Aman Lingkungannya, Nyaman Huniannya"</p>
+                        <p class="text-sm font-semibold text-slate-800 mt-1">LAPORAN BUKU KAS UMUM & KEUANGAN LINGKUNGAN</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Buku Kas Umum & Laporan Keuangan</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Catatan transparan pemasukan IPL, donasi, dan pengeluaran operasional.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Add Transaction (Admin) -->
+                        <button onclick="openTransaksiModal()" class="admin-only hidden px-4 py-2 rounded-xl gold-gradient text-white text-sm font-semibold shadow-sm hover:opacity-95 transition flex items-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Catat Transaksi</span>
+                        </button>
+                        <!-- Export CSV (Admin) -->
+                        <button onclick="exportKeuanganCSV()" class="admin-only hidden px-3.5 py-2 rounded-xl bg-emerald-900 text-gold-200 hover:bg-emerald-800 text-sm font-semibold transition flex items-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Export CSV</span>
+                        </button>
+                        <!-- Print Button -->
+                        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition flex items-center gap-1.5 no-print">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                            <span>Cetak</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="mt-4 flex flex-wrap items-center gap-2.5 pt-4 border-t border-slate-100 no-print">
+                    <select id="keuMonthFilter" onchange="renderKeuanganTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-400">
+                        <option value="ALL">Semua Bulan</option>
+                        <option value="01">Januari</option>
+                        <option value="02">Februari</option>
+                        <option value="03">Maret</option>
+                        <option value="04">April</option>
+                        <option value="05">Mei</option>
+                        <option value="06">Juni</option>
+                        <option value="07">Juli</option>
+                        <option value="08">Agustus</option>
+                        <option value="09">September</option>
+                        <option value="10">Oktober</option>
+                        <option value="11">November</option>
+                        <option value="12">Desember</option>
+                    </select>
+                    <select id="keuYearFilter" onchange="renderKeuanganTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-400">
+                        <option value="ALL">Semua Tahun</option>
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                    </select>
+                    <select id="keuTypeFilter" onchange="renderKeuanganTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-400">
+                        <option value="ALL">Semua Jenis (Masuk & Keluar)</option>
+                        <option value="MASUK">Pemasukan Saja</option>
+                        <option value="KELUAR">Pengeluaran Saja</option>
+                    </select>
+                </div>
+
+                <!-- Financial Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
+                    <div class="p-4 rounded-xl bg-green-50/80 border border-green-200">
+                        <span class="text-xs font-semibold text-green-800 uppercase">Total Pemasukan (Filter)</span>
+                        <div id="keuTotalMasuk" class="text-xl font-bold text-green-700 mt-1">Rp 0</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-rose-50/80 border border-rose-200">
+                        <span class="text-xs font-semibold text-rose-800 uppercase">Total Pengeluaran (Filter)</span>
+                        <div id="keuTotalKeluar" class="text-xl font-bold text-rose-700 mt-1">Rp 0</div>
+                    </div>
+                    <div class="p-4 rounded-xl bg-emerald-950 text-white border border-gold-400">
+                        <span class="text-xs font-semibold text-gold-300 uppercase">Saldo Kas Keseluruhan</span>
+                        <div id="keuSaldoAkhir" class="text-xl font-bold text-white mt-1">Rp 0</div>
+                    </div>
+                </div>
+
+                <!-- Ledger Table -->
+                <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-emerald-950 text-gold-200 text-xs uppercase tracking-wider">
+                                <th class="py-3.5 px-4 font-semibold">Tanggal</th>
+                                <th class="py-3.5 px-4 font-semibold">Kategori</th>
+                                <th class="py-3.5 px-4 font-semibold">Keterangan</th>
+                                <th class="py-3.5 px-4 font-semibold text-right">Pemasukan</th>
+                                <th class="py-3.5 px-4 font-semibold text-right">Pengeluaran</th>
+                                <th class="admin-only hidden py-3.5 px-4 font-semibold text-right no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="keuanganTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-emerald-950 text-emerald-200/80 border-t border-emerald-900 py-5 px-4 text-center text-xs no-print">
+        <p class="font-semibold text-gold-300">Paguyuban Warga Perumahan PK 13 Blok D</p>
+        <p class="mt-1">"Rukun Warganya, Aman Lingkungannya, Nyaman Huniannya"</p>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. Modal Login Admin (PIN) -->
+    <div id="modalAdminLogin" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gold-300">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-11 h-9 rounded-lg overflow-hidden border border-gold-400 bg-[#f6f3ec] p-0.5 flex items-center justify-center">
+                        <img src="1000480919.png" alt="Logo PK 13 Blok D" class="w-full h-full object-contain">
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900">Akses Pengurus / Admin</h3>
+                </div>
+                <button onclick="closeModal('modalAdminLogin')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">
+                Masukkan PIN Pengurus Pesona Kahuripan 13 Blok D untuk mengelola data warga, pembayaran IPL, dan laporan kas. <span class="text-slate-400">(Default PIN: 1234)</span>
+            </p>
+            <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">PIN Keamanan</label>
+                    <input type="password" id="adminPinInput" inputmode="numeric" maxlength="8" required placeholder="••••"
+                           class="w-full px-4 py-3 text-center tracking-[0.5em] text-lg font-bold rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl gold-gradient text-white font-semibold text-sm shadow-md hover:opacity-95 transition">
+                    Buka Mode Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. Modal Pengaturan Admin (Ganti PIN & Tarif IPL) -->
+    <div id="modalAdminSettings" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg text-slate-900">Pengaturan Sistem Blok D</h3>
+                <button onclick="closeModal('modalAdminSettings')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitAdminSettings(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tarif Default IPL Bulanan (Rp)</label>
+                    <input type="number" id="settingDefaultIpl" min="0" step="1000" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ganti PIN Admin Baru (4-8 digit angka)</label>
+                    <input type="password" id="settingNewPin" inputmode="numeric" minlength="4" maxlength="8" placeholder="Kosongkan jika tidak ingin mengubah PIN"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modalAdminSettings')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-gold-200 text-sm font-semibold hover:bg-emerald-800">Simpan Pengaturan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Modal Tambah / Edit Warga -->
+    <div id="modalWarga" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modalWargaTitle" class="font-bold text-lg text-slate-900">Tambah Data Warga</h3>
+                <button onclick="closeModal('modalWarga')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitWargaForm(event)" class="space-y-3.5">
+                <input type="hidden" id="wargaIdInput">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Rumah *</label>
+                    <input type="text" id="wargaNoRumah" required placeholder="Contoh: D-01"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Keluarga *</label>
+                    <input type="text" id="wargaNama" required placeholder="Contoh: Bpk. Ahmad Fauzi"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Status Huni *</label>
+                    <select id="wargaStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-400">
+                        <option value="Tetap">Tetap (Pemilik)</option>
+                        <option value="Kontrak">Kontrak / Sewa</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp / HP</label>
+                    <input type="tel" id="wargaHp" placeholder="Contoh: 081234567890"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeModal('modalWarga')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-sm font-semibold shadow-sm">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Modal Input Pembayaran IPL Custom -->
+    <div id="modalIplCustom" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg text-slate-900">Catat Pembayaran IPL</h3>
+                <button onclick="closeModal('modalIplCustom')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitIplCustom(event)" class="space-y-3.5">
+                <input type="hidden" id="iplCustomWargaId">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                    <div class="font-bold text-slate-800 text-sm" id="iplCustomWargaInfo">-</div>
+                    <div class="text-slate-500" id="iplCustomPeriodeInfo">-</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Bayar (Rp) *</label>
+                    <input type="number" id="iplCustomNominal" min="1000" step="1000" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pembayaran *</label>
+                    <input type="date" id="iplCustomTanggal" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeModal('modalIplCustom')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-gold-200 text-sm font-semibold hover:bg-emerald-800">Simpan & Tandai Lunas</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Modal Catat Transaksi Keuangan -->
+    <div id="modalTransaksi" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg text-slate-900">Catat Transaksi Kas</h3>
+                <button onclick="closeModal('modalTransaksi')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitTransaksiForm(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Transaksi *</label>
+                    <select id="trxJenis" onchange="updateKategoriOptions()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white font-semibold focus:outline-none focus:ring-2 focus:ring-gold-400">
+                        <option value="KELUAR">Pengeluaran Kas (-)</option>
+                        <option value="MASUK">Pemasukan Lainnya (+)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                    <select id="trxKategori" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gold-400">
+                        <!-- Dynamic options -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp) *</label>
+                    <input type="number" id="trxNominal" min="500" step="500" required placeholder="Contoh: 250000"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+                    <input type="date" id="trxTanggal" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Detail *</label>
+                    <input type="text" id="trxKeterangan" required placeholder="Contoh: Honor Satpam & Kebersihan Bulan Ini"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400">
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeModal('modalTransaksi')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl gold-gradient text-white text-sm font-semibold shadow-sm">Simpan Transaksi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. Modal Edit Pengumuman -->
+    <div id="modalPengumuman" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg text-slate-900">Edit Pengumuman Warga</h3>
+                <button onclick="closeModal('modalPengumuman')" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitPengumumanForm(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Pengumuman</label>
+                    <textarea id="pengumumanInput" rows="5" required
+                              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-400"></textarea>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modalPengumuman')" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-900 text-gold-200 text-sm font-semibold hover:bg-emerald-800">Publikasikan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. Custom Confirm Modal (No browser confirm()) -->
+    <div id="modalConfirm" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 id="confirmTitle" class="font-bold text-base text-slate-900">Konfirmasi Hapus</h3>
+            <p id="confirmMessage" class="text-xs text-slate-500 mt-1 mb-5">Apakah Anda yakin ingin menghapus data ini?</p>
+            <div class="flex justify-center gap-2.5">
+                <button onclick="closeModal('modalConfirm')" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200">Batal</button>
+                <button id="confirmYesBtn" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-emerald-950 text-white px-4 py-3 rounded-xl shadow-xl border border-gold-400 flex items-center gap-2.5 text-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-300 flex-shrink-0"></i>
+            <span id="toastMessage">Berhasil disimpan</span>
+        </div>
+    </div>
+
+    <!-- Firebase & Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global State
+        const state = {
+            isAdmin: false,
+            adminPin: '1234',
+            defaultIpl: 100000,
+            pengumuman: 'Selamat datang di Portal Warga PK 13 Blok D.\nPembayaran IPL diharapkan paling lambat tanggal 10 setiap bulannya. Kerja bakti lingkungan rutin dilaksanakan setiap hari Minggu pagi minggu ke-2.',
+            pengumumanUpdated: 'Pengurus PK 13 Blok D',
+            warga: [],
+            iplPayments: [], // { id, wargaId, periode (YYYY-MM), nominal, tanggalBayar }
+            transaksi: [],   // { id, jenis ('MASUK'|'KELUAR'), kategori, nominal, tanggal, keterangan, isAutoIpl, iplDocId }
+            currentTab: 'dashboard'
+        };
+
+        const NAMA_BULAN = {
+            '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+            '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+            '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+        };
+
+        // Initialize Firebase
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pk13-blok-d-app';
+
+        // Format Currency IDR
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(angka || 0);
+        }
+
+        // Format Date ID
+        function formatTanggal(isoDate) {
+            if (!isoDate) return '-';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]} ${NAMA_BULAN[parts[1]] || parts[1]} ${parts[0]}`;
+        }
+
+        // Toast Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Current Period Helper (YYYY-MM)
+        function getCurrentPeriod() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            return `${y}-${m}`;
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // Initialize Default Filter Selects to Current Month/Year
+        function initDateFilters() {
+            const now = new Date();
+            const curYear = String(now.getFullYear());
+            const curMonth = String(now.getMonth() + 1).padStart(2, '0');
+
+            const iplMonthEl = document.getElementById('iplMonthSelect');
+            const iplYearEl = document.getElementById('iplYearSelect');
+            const keuYearEl = document.getElementById('keuYearFilter');
+
+            if (iplMonthEl) iplMonthEl.value = curMonth;
+            if (iplYearEl && ['2025', '2026', '2027'].includes(curYear)) iplYearEl.value = curYear;
+            if (keuYearEl && ['2025', '2026', '2027'].includes(curYear)) keuYearEl.value = curYear;
+        }
+
+        // Firestore Collection References (Strict Rule 1: /artifacts/{appId}/public/data/{collectionName})
+        const getPublicCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
+        const getPublicDoc = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+
+        // Seed Initial Data if Database is Empty
+        async function seedInitialDataIfNeeded() {
+            if (!currentUser) return;
+            try {
+                const metaRef = getPublicDoc('pk13_config', 'main');
+                const metaSnap = await getDoc(metaRef);
+
+                if (!metaSnap.exists()) {
+                    // Create config
+                    await setDoc(metaRef, {
+                        adminPin: '1234',
+                        defaultIpl: 100000,
+                        pengumuman: 'Selamat datang di Portal Digital Paguyuban PK 13 Blok D.\n• Pembayaran IPL bulanan sebesar Rp 100.000 paling lambat tanggal 10 setiap bulan.\n• Kerja bakti & silaturahmi warga rutin diadakan setiap Minggu ke-2 pukul 07.30 WIB.',
+                        pengumumanUpdated: formatTanggal(getTodayISO()),
+                        seeded: true
+                    });
+
+                    // Seed sample Warga
+                    const sampleWarga = [
+                        { noRumah: 'D-01', nama: 'Bpk. H. Hendra Wijaya', status: 'Tetap', hp: '081288990011' },
+                        { noRumah: 'D-02', nama: 'Bpk. Ahmad Fauzi', status: 'Tetap', hp: '081311223344' },
+                        { noRumah: 'D-03', nama: 'Bpk. Budi Santoso', status: 'Tetap', hp: '085677889900' },
+                        { noRumah: 'D-04', nama: 'Bpk. Rizky Pratama', status: 'Kontrak', hp: '081299887766' },
+                        { noRumah: 'D-05', nama: 'Ibu Siti Aminah', status: 'Tetap', hp: '081344556677' },
+                        { noRumah: 'D-06', nama: 'Bpk. Dimas Saputra', status: 'Kontrak', hp: '087812345678' }
+                    ];
+
+                    const createdWargaIds = [];
+                    for (const w of sampleWarga) {
+                        const docRef = await addDoc(getPublicCol('pk13_warga'), w);
+                        createdWargaIds.push({ id: docRef.id, ...w });
+                    }
+
+                    // Seed IPL & Keuangan for current month
+                    const curPeriod = getCurrentPeriod();
+                    const today = getTodayISO();
+
+                    // Saldo awal kas
+                    await addDoc(getPublicCol('pk13_transaksi'), {
+                        jenis: 'MASUK',
+                        kategori: 'Saldo Awal / Donasi',
+                        nominal: 2500000,
+                        tanggal: `${curPeriod}-01`,
+                        keterangan: 'Saldo Awal Kas Paguyuban PK 13 Blok D',
+                        isAutoIpl: false
+                    });
+
+                    // Mark first 4 residents as paid for current month
+                    for (let i = 0; i < 4; i++) {
+                        const w = createdWargaIds[i];
+                        const payDate = `${curPeriod}-0${i + 2}`;
+                        const iplRef = await addDoc(getPublicCol('pk13_ipl'), {
+                            wargaId: w.id,
+                            periode: curPeriod,
+                            nominal: 100000,
+                            tanggalBayar: payDate
+                        });
+
+                        await addDoc(getPublicCol('pk13_transaksi'), {
+                            jenis: 'MASUK',
+                            kategori: 'Iuran IPL',
+                            nominal: 100000,
+                            tanggal: payDate,
+                            keterangan: `IPL ${NAMA_BULAN[curPeriod.split('-')[1]]} ${curPeriod.split('-')[0]} - ${w.noRumah} (${w.nama})`,
+                            isAutoIpl: true,
+                            iplDocId: iplRef.id
+                        });
+                    }
+
+                    // Seed sample expense
+                    await addDoc(getPublicCol('pk13_transaksi'), {
+                        jenis: 'KELUAR',
+                        kategori: 'Keamanan & Kebersihan',
+                        nominal: 350000,
+                        tanggal: today,
+                        keterangan: 'Iuran Keamanan Lingkungan & Pengangkutan Sampah Blok D',
+                        isAutoIpl: false
+                    });
+                }
+            } catch (err) {
+                console.error("Seed error:", err);
+            }
+        }
+
+        // Start Real-time Listeners
+        function setupRealtimeListeners() {
+            if (!currentUser) return;
+
+            // 1. Config Listener
+            onSnapshot(getPublicDoc('pk13_config', 'main'), (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    state.adminPin = data.adminPin || '1234';
+                    state.defaultIpl = Number(data.defaultIpl) || 100000;
+                    state.pengumuman = data.pengumuman || state.pengumuman;
+                    state.pengumumanUpdated = data.pengumumanUpdated || '-';
+                    renderAll();
+                }
+            }, (err) => console.error("Config listener error:", err));
+
+            // 2. Warga Listener
+            onSnapshot(getPublicCol('pk13_warga'), (snap) => {
+                const list = [];
+                snap.forEach(docSnap => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort naturally by noRumah
+                list.sort((a, b) => (a.noRumah || '').localeCompare(b.noRumah || '', undefined, { numeric: true }));
+                state.warga = list;
+                document.getElementById('loadingBanner')?.classList.add('hidden');
+                renderAll();
+            }, (err) => console.error("Warga listener error:", err));
+
+            // 3. IPL Listener
+            onSnapshot(getPublicCol('pk13_ipl'), (snap) => {
+                const list = [];
+                snap.forEach(docSnap => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                state.iplPayments = list;
+                renderAll();
+            }, (err) => console.error("IPL listener error:", err));
+
+            // 4. Transaksi Keuangan Listener
+            onSnapshot(getPublicCol('pk13_transaksi'), (snap) => {
+                const list = [];
+                snap.forEach(docSnap => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort descending by date
+                list.sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''));
+                state.transaksi = list;
+                renderAll();
+            }, (err) => console.error("Transaksi listener error:", err));
+        }
+
+        // Initialize Firebase Auth & App
+        async function initApp() {
+            initDateFilters();
+            lucide.createIcons();
+
+            try {
+                if (typeof __firebase_config !== 'undefined') {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+
+                    await seedInitialDataIfNeeded();
+                    setupRealtimeListeners();
+                } else {
+                    document.getElementById('loadingBanner').textContent = 'Mode offline lokal aktif.';
+                }
+            } catch (error) {
+                console.error("Init error:", error);
+                document.getElementById('loadingBanner').textContent = 'Gagal memuat koneksi server. Silakan muat ulang halaman.';
+            }
+        }
+
+        // ==================== RENDERING FUNCTIONS ====================
+
+        function renderAll() {
+            updateAdminUI();
+            renderDashboard();
+            renderWargaTable();
+            renderIplTable();
+            renderKeuanganTable();
+            lucide.createIcons();
+        }
+
+        function updateAdminUI() {
+            const adminElements = document.querySelectorAll('.admin-only');
+            const roleBadge = document.getElementById('roleBadge');
+            const btnText = document.getElementById('adminBtnText');
+            const btnIcon = document.getElementById('adminBtnIcon');
+            const btnSettings = document.getElementById('btnAdminSettings');
+
+            if (state.isAdmin) {
+                adminElements.forEach(el => el.classList.remove('hidden'));
+                roleBadge.textContent = 'Mode Admin';
+                roleBadge.className = 'text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-gold-500 text-emerald-950 border border-gold-300';
+                btnText.textContent = 'Keluar Admin';
+                btnIcon.setAttribute('data-lucide', 'unlock');
+                btnSettings.classList.remove('hidden');
+            } else {
+                adminElements.forEach(el => el.classList.add('hidden'));
+                roleBadge.textContent = 'Mode Warga';
+                roleBadge.className = 'text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-800 text-emerald-200 border border-emerald-700';
+                btnText.textContent = 'Masuk Admin';
+                btnIcon.setAttribute('data-lucide', 'lock');
+                btnSettings.classList.add('hidden');
+            }
+        }
+
+        function renderDashboard() {
+            const curPeriod = getCurrentPeriod(); // YYYY-MM
+            const [curY, curM] = curPeriod.split('-');
+            const namaBulanIni = `${NAMA_BULAN[curM]} ${curY}`;
+
+            // Calculate total cash balance
+            let totalMasukAll = 0;
+            let totalKeluarAll = 0;
+            let masukBulanIni = 0;
+            let keluarBulanIni = 0;
+
+            state.transaksi.forEach(t => {
+                const nom = Number(t.nominal) || 0;
+                const isBulanIni = (t.tanggal || '').startsWith(curPeriod);
+                if (t.jenis === 'MASUK') {
+                    totalMasukAll += nom;
+                    if (isBulanIni) masukBulanIni += nom;
+                } else {
+                    totalKeluarAll += nom;
+                    if (isBulanIni) keluarBulanIni += nom;
+                }
+            });
+
+            const saldoKas = totalMasukAll - totalKeluarAll;
+
+            document.getElementById('dashSaldoKas').textContent = formatRupiah(saldoKas);
+            document.getElementById('dashPemasukanBulan').textContent = formatRupiah(masukBulanIni);
+            document.getElementById('dashPengeluaranBulan').textContent = formatRupiah(keluarBulanIni);
+            document.getElementById('dashLabelBulan1').textContent = `Periode ${namaBulanIni}`;
+            document.getElementById('dashLabelBulan2').textContent = `Periode ${namaBulanIni}`;
+
+            // IPL Compliance current month
+            const totalWarga = state.warga.length;
+            const wargaIds = new Set(state.warga.map(w => w.id));
+            const lunasBulanIni = state.iplPayments.filter(p => p.periode === curPeriod && wargaIds.has(p.wargaId)).length;
+            const persen = totalWarga > 0 ? Math.round((lunasBulanIni / totalWarga) * 100) : 0;
+
+            document.getElementById('dashPersenIpl').textContent = `${persen}%`;
+            document.getElementById('dashCountIpl').textContent = `(${lunasBulanIni}/${totalWarga} KK)`;
+            document.getElementById('dashBarIpl').style.width = `${persen}%`;
+
+            // Pengumuman & Statistik Hunian
+            document.getElementById('pengumumanText').textContent = state.pengumuman;
+            document.getElementById('pengumumanUpdated').textContent = `Diperbarui: ${state.pengumumanUpdated}`;
+
+            const tetapCount = state.warga.filter(w => w.status === 'Tetap').length;
+            const kontrakCount = state.warga.filter(w => w.status === 'Kontrak').length;
+            document.getElementById('statTotalWarga').textContent = `${totalWarga} KK`;
+            document.getElementById('statWargaTetap').textContent = `${tetapCount} KK`;
+            document.getElementById('statWargaKontrak').textContent = `${kontrakCount} KK`;
+        }
+
+        function renderWargaTable() {
+            const tbody = document.getElementById('wargaTableBody');
+            const query = (document.getElementById('searchWargaInput').value || '').toLowerCase().trim();
+
+            const filtered = state.warga.filter(w =>
+                (w.noRumah || '').toLowerCase().includes(query) ||
+                (w.nama || '').toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-8 text-center text-slate-400 text-sm">
+                            Tidak ada data warga yang ditemukan.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(w => {
+                const badgeClass = w.status === 'Tetap'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200';
+
+                const waLink = w.hp ? `https://wa.me/${w.hp.replace(/^0/, '62').replace(/[^0-9]/g, '')}` : '#';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 font-bold text-emerald-950 whitespace-nowrap">${escapeHtml(w.noRumah)}</td>
+                        <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(w.nama)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeClass}">
+                                ${escapeHtml(w.status)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">
+                            ${w.hp ? `<a href="${waLink}" target="_blank" class="inline-flex items-center gap-1 text-emerald-700 hover:underline font-medium">
+                                <i data-lucide="phone" class="w-3.5 h-3.5"></i> ${escapeHtml(w.hp)}
+                            </a>` : '<span class="text-slate-400">-</span>'}
+                        </td>
+                        <td class="admin-only ${state.isAdmin ? '' : 'hidden'} py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+                            <button onclick="openWargaModal('${w.id}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 transition" title="Edit">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="confirmDeleteWarga('${w.id}', '${escapeHtml(w.nama)}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition" title="Hapus">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderIplTable() {
+            const month = document.getElementById('iplMonthSelect').value;
+            const year = document.getElementById('iplYearSelect').value;
+            const statusFilter = document.getElementById('iplStatusFilter').value;
+            const periode = `${year}-${month}`;
+
+            document.getElementById('iplDefaultNominalDisplay').textContent = formatRupiah(state.defaultIpl);
+
+            const tbody = document.getElementById('iplTableBody');
+            let lunasCount = 0;
+            let belumCount = 0;
+            let totalTerkumpul = 0;
+
+            const rows = state.warga.map(w => {
+                const payment = state.iplPayments.find(p => p.wargaId === w.id && p.periode === periode);
+                const isLunas = !!payment;
+
+                if (isLunas) {
+                    lunasCount++;
+                    totalTerkumpul += Number(payment.nominal) || 0;
+                } else {
+                    belumCount++;
+                }
+
+                return { warga: w, payment, isLunas };
+            });
+
+            document.getElementById('iplSummaryLunas').textContent = `${lunasCount} Warga`;
+            document.getElementById('iplSummaryBelum').textContent = `${belumCount} Warga`;
+            document.getElementById('iplSummaryTotalUang').textContent = formatRupiah(totalTerkumpul);
+
+            const filteredRows = rows.filter(r => {
+                if (statusFilter === 'LUNAS') return r.isLunas;
+                if (statusFilter === 'BELUM') return !r.isLunas;
+                return true;
+            });
+
+            if (filteredRows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                            Tidak ada data untuk filter yang dipilih.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredRows.map(({ warga, payment, isLunas }) => {
+                const nominalDisplay = isLunas ? formatRupiah(payment.nominal) : formatRupiah(state.defaultIpl);
+                const statusBadge = isLunas
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 border border-green-200"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Lunas</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><i data-lucide="clock" class="w-3.5 h-3.5"></i> Belum Bayar</span>`;
+
+                const adminActionBtn = isLunas
+                    ? `<button onclick="cancelIplPayment('${payment.id}', '${escapeHtml(warga.noRumah)}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold border border-rose-200 transition">
+                            Batalkan
+                       </button>`
+                    : `<div class="inline-flex items-center gap-1">
+                            <button onclick="quickPayIpl('${warga.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-900 text-gold-200 hover:bg-emerald-800 text-xs font-semibold transition">
+                                Tandai Lunas
+                            </button>
+                            <button onclick="openIplCustomModal('${warga.id}')" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition" title="Input Nominal / Tanggal Custom">
+                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                            </button>
+                       </div>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 font-bold text-emerald-950 whitespace-nowrap">${escapeHtml(warga.noRumah)}</td>
+                        <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(warga.nama)}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-700 whitespace-nowrap">${nominalDisplay}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-3.5 px-4 text-slate-600 text-xs whitespace-nowrap">${isLunas ? formatTanggal(payment.tanggalBayar) : '-'}</td>
+                        <td class="admin-only ${state.isAdmin ? '' : 'hidden'} py-3.5 px-4 text-right whitespace-nowrap">
+                            ${adminActionBtn}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderKeuanganTable() {
+            const mFilter = document.getElementById('keuMonthFilter').value;
+            const yFilter = document.getElementById('keuYearFilter').value;
+            const tFilter = document.getElementById('keuTypeFilter').value;
+
+            // Overall cash balance
+            let overallMasuk = 0;
+            let overallKeluar = 0;
+            state.transaksi.forEach(t => {
+                if (t.jenis === 'MASUK') overallMasuk += Number(t.nominal) || 0;
+                else overallKeluar += Number(t.nominal) || 0;
+            });
+            document.getElementById('keuSaldoAkhir').textContent = formatRupiah(overallMasuk - overallKeluar);
+
+            // Filtered transactions
+            const filtered = state.transaksi.filter(t => {
+                const [ty, tm] = (t.tanggal || '').split('-');
+                if (yFilter !== 'ALL' && ty !== yFilter) return false;
+                if (mFilter !== 'ALL' && tm !== mFilter) return false;
+                if (tFilter !== 'ALL' && t.jenis !== tFilter) return false;
+                return true;
+            });
+
+            let filterMasuk = 0;
+            let filterKeluar = 0;
+            filtered.forEach(t => {
+                if (t.jenis === 'MASUK') filterMasuk += Number(t.nominal) || 0;
+                else filterKeluar += Number(t.nominal) || 0;
+            });
+
+            document.getElementById('keuTotalMasuk').textContent = formatRupiah(filterMasuk);
+            document.getElementById('keuTotalKeluar').textContent = formatRupiah(filterKeluar);
+
+            const tbody = document.getElementById('keuanganTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                            Belum ada catatan transaksi pada periode ini.
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(t => {
+                const isMasuk = t.jenis === 'MASUK';
+                const badgeClass = isMasuk
+                    ? 'bg-green-50 text-green-700 border-green-200'
+                    : 'bg-rose-50 text-rose-700 border-rose-200';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${formatTanggal(t.tanggal)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border ${badgeClass}">
+                                ${escapeHtml(t.kategori)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-800">
+                            ${escapeHtml(t.keterangan)}
+                            ${t.isAutoIpl ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Auto IPL</span>' : ''}
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-green-700 whitespace-nowrap">
+                            ${isMasuk ? formatRupiah(t.nominal) : '-'}
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-rose-700 whitespace-nowrap">
+                            ${!isMasuk ? formatRupiah(t.nominal) : '-'}
+                        </td>
+                        <td class="admin-only ${state.isAdmin ? '' : 'hidden'} py-3.5 px-4 text-right whitespace-nowrap no-print">
+                            <button onclick="confirmDeleteTransaksi('${t.id}', ${!!t.isAutoIpl})" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 transition" title="Hapus Transaksi">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== NAVIGATION & MODALS ====================
+
+        window.switchTab = function(tabName) {
+            state.currentTab = tabName;
+            ['dashboard', 'warga', 'ipl', 'keuangan'].forEach(t => {
+                const viewEl = document.getElementById(`view-${t}`);
+                const tabEl = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    viewEl.classList.remove('hidden');
+                    tabEl.classList.add('border-gold-400', 'text-gold-300');
+                    tabEl.classList.remove('border-transparent', 'text-emerald-200');
+                } else {
+                    viewEl.classList.add('hidden');
+                    tabEl.classList.remove('border-gold-400', 'text-gold-300');
+                    tabEl.classList.add('border-transparent', 'text-emerald-200');
+                }
+            });
+            lucide.createIcons();
+        };
+
+        window.openModal = function(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        };
+
+        window.closeModal = function(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        };
+
+        // ==================== ADMIN AUTH & SETTINGS ====================
+
+        window.handleAdminButtonClick = function() {
+            if (state.isAdmin) {
+                state.isAdmin = false;
+                renderAll();
+                showToast('Keluar dari Mode Admin (Kembali ke Mode Warga)');
+            } else {
+                document.getElementById('adminPinInput').value = '';
+                openModal('modalAdminLogin');
+                setTimeout(() => document.getElementById('adminPinInput').focus(), 100);
+            }
+        };
+
+        window.submitAdminLogin = function(e) {
+            e.preventDefault();
+            const inputPin = document.getElementById('adminPinInput').value.trim();
+            if (inputPin === state.adminPin) {
+                state.isAdmin = true;
+                closeModal('modalAdminLogin');
+                renderAll();
+                showToast('Berhasil masuk sebagai Admin PK 13 Blok D');
+            } else {
+                showToast('PIN salah! Silakan coba lagi.');
+                document.getElementById('adminPinInput').value = '';
+                document.getElementById('adminPinInput').focus();
+            }
+        };
+
+        window.openSettingsModal = function() {
+            if (!state.isAdmin) return;
+            document.getElementById('settingDefaultIpl').value = state.defaultIpl;
+            document.getElementById('settingNewPin').value = '';
+            openModal('modalAdminSettings');
+        };
+
+        window.submitAdminSettings = async function(e) {
+            e.preventDefault();
+            if (!state.isAdmin || !currentUser) return;
+
+            const newIpl = Number(document.getElementById('settingDefaultIpl').value) || 100000;
+            const newPin = document.getElementById('settingNewPin').value.trim();
+
+            const payload = { defaultIpl: newIpl };
+            if (newPin.length >= 4) {
+                payload.adminPin = newPin;
+            }
+
+            try {
+                await setDoc(getPublicDoc('pk13_config', 'main'), payload, { merge: true });
+                closeModal('modalAdminSettings');
+                showToast('Pengaturan berhasil diperbarui');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan pengaturan');
+            }
+        };
+
+        // ==================== CRUD WARGA ====================
+
+        window.openWargaModal = function(wargaId = null) {
+            if (!state.isAdmin) return;
+            const titleEl = document.getElementById('modalWargaTitle');
+            if (wargaId) {
+                const w = state.warga.find(item => item.id === wargaId);
+                if (!w) return;
+                titleEl.textContent = 'Edit Data Warga';
+                document.getElementById('wargaIdInput').value = w.id;
+                document.getElementById('wargaNoRumah').value = w.noRumah;
+                document.getElementById('wargaNama').value = w.nama;
+                document.getElementById('wargaStatus').value = w.status;
+                document.getElementById('wargaHp').value = w.hp || '';
+            } else {
+                titleEl.textContent = 'Tambah Data Warga Baru';
+                document.getElementById('wargaIdInput').value = '';
+                document.getElementById('wargaNoRumah').value = '';
+                document.getElementById('wargaNama').value = '';
+                document.getElementById('wargaStatus').value = 'Tetap';
+                document.getElementById('wargaHp').value = '';
+            }
+            openModal('modalWarga');
+        };
+
+        window.submitWargaForm = async function(e) {
+            e.preventDefault();
+            if (!state.isAdmin || !currentUser) return;
+
+            const id = document.getElementById('wargaIdInput').value;
+            const data = {
+                noRumah: document.getElementById('wargaNoRumah').value.trim().toUpperCase(),
+                nama: document.getElementById('wargaNama').value.trim(),
+                status: document.getElementById('wargaStatus').value,
+                hp: document.getElementById('wargaHp').value.trim()
+            };
+
+            try {
+                if (id) {
+                    await updateDoc(getPublicDoc('pk13_warga', id), data);
+                    showToast('Data warga diperbarui');
+                } else {
+                    await addDoc(getPublicCol('pk13_warga'), data);
+                    showToast('Warga baru berhasil ditambahkan');
+                }
+                closeModal('modalWarga');
+            } catch (err) {
+                console.error(err);
+                showToast('Terjadi kesalahan saat menyimpan data warga');
+            }
+        };
+
+        window.confirmDeleteWarga = function(id, nama) {
+            if (!state.isAdmin) return;
+            document.getElementById('confirmTitle').textContent = 'Hapus Data Warga?';
+            document.getElementById('confirmMessage').textContent = `Data warga "${nama}" akan dihapus dari daftar aktif.`;
+            document.getElementById('confirmYesBtn').onclick = async () => {
+                try {
+                    await deleteDoc(getPublicDoc('pk13_warga', id));
+                    closeModal('modalConfirm');
+                    showToast('Data warga berhasil dihapus');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal menghapus data warga');
+                }
+            };
+            openModal('modalConfirm');
+        };
+
+        // ==================== IPL PAYMENTS ====================
+
+        async function recordIplPayment(wargaId, periode, nominal, tanggalBayar) {
+            if (!state.isAdmin || !currentUser) return;
+            const warga = state.warga.find(w => w.id === wargaId);
+            if (!warga) return;
+
+            // Check if already paid
+            const existing = state.iplPayments.find(p => p.wargaId === wargaId && p.periode === periode);
+            if (existing) {
+                showToast('Warga ini sudah tercatat lunas untuk periode tersebut.');
+                return;
+            }
+
+            try {
+                const iplRef = await addDoc(getPublicCol('pk13_ipl'), {
+                    wargaId,
+                    periode,
+                    nominal: Number(nominal),
+                    tanggalBayar
+                });
+
+                const [y, m] = periode.split('-');
+                await addDoc(getPublicCol('pk13_transaksi'), {
+                    jenis: 'MASUK',
+                    kategori: 'Iuran IPL',
+                    nominal: Number(nominal),
+                    tanggal: tanggalBayar,
+                    keterangan: `IPL ${NAMA_BULAN[m]} ${y} - ${warga.noRumah} (${warga.nama})`,
+                    isAutoIpl: true,
+                    iplDocId: iplRef.id
+                });
+
+                showToast(`IPL ${warga.noRumah} ditandai LUNAS & masuk buku kas`);
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal mencatat pembayaran IPL');
+            }
+        }
+
+        window.quickPayIpl = function(wargaId) {
+            const month = document.getElementById('iplMonthSelect').value;
+            const year = document.getElementById('iplYearSelect').value;
+            const periode = `${year}-${month}`;
+            recordIplPayment(wargaId, periode, state.defaultIpl, getTodayISO());
+        };
+
+        window.openIplCustomModal = function(wargaId) {
+            if (!state.isAdmin) return;
+            const warga = state.warga.find(w => w.id === wargaId);
+            if (!warga) return;
+
+            const month = document.getElementById('iplMonthSelect').value;
+            const year = document.getElementById('iplYearSelect').value;
+
+            document.getElementById('iplCustomWargaId').value = wargaId;
+            document.getElementById('iplCustomWargaInfo').textContent = `${warga.noRumah} - ${warga.nama}`;
+            document.getElementById('iplCustomPeriodeInfo').textContent = `Periode Tagihan: ${NAMA_BULAN[month]} ${year}`;
+            document.getElementById('iplCustomNominal').value = state.defaultIpl;
+            document.getElementById('iplCustomTanggal').value = getTodayISO();
+
+            openModal('modalIplCustom');
+        };
+
+        window.submitIplCustom = async function(e) {
+            e.preventDefault();
+            const wargaId = document.getElementById('iplCustomWargaId').value;
+            const nominal = Number(document.getElementById('iplCustomNominal').value);
+            const tanggal = document.getElementById('iplCustomTanggal').value;
+            const month = document.getElementById('iplMonthSelect').value;
+            const year = document.getElementById('iplYearSelect').value;
+            const periode = `${year}-${month}`;
+
+            closeModal('modalIplCustom');
+            await recordIplPayment(wargaId, periode, nominal, tanggal);
+        };
+
+        window.cancelIplPayment = function(iplDocId, noRumah) {
+            if (!state.isAdmin || !currentUser) return;
+            document.getElementById('confirmTitle').textContent = 'Batalkan Status Lunas?';
+            document.getElementById('confirmMessage').textContent = `Status IPL rumah ${noRumah} akan diubah kembali menjadi Belum Bayar dan pemasukan terkait di buku kas akan dihapus.`;
+            document.getElementById('confirmYesBtn').onclick = async () => {
+                try {
+                    await deleteDoc(getPublicDoc('pk13_ipl', iplDocId));
+                    // Also delete linked auto transaction in ledger
+                    const linkedTrx = state.transaksi.find(t => t.iplDocId === iplDocId);
+                    if (linkedTrx) {
+                        await deleteDoc(getPublicDoc('pk13_transaksi', linkedTrx.id));
+                    }
+                    closeModal('modalConfirm');
+                    showToast(`Pembayaran IPL ${noRumah} dibatalkan`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal membatalkan pembayaran');
+                }
+            };
+            openModal('modalConfirm');
+        };
+
+        // ==================== KEUANGAN / TRANSAKSI ====================
+
+        window.updateKategoriOptions = function() {
+            const jenis = document.getElementById('trxJenis').value;
+            const katSelect = document.getElementById('trxKategori');
+            if (jenis === 'KELUAR') {
+                katSelect.innerHTML = `
+                    <option value="Keamanan & Kebersihan">Keamanan & Kebersihan</option>
+                    <option value="Listrik & Penerangan Jalan">Listrik & Penerangan Jalan</option>
+                    <option value="Perbaikan Fasilitas Umum">Perbaikan Fasilitas Umum</option>
+                    <option value="Kegiatan Sosial & Warga">Kegiatan Sosial & Warga</option>
+                    <option value="Operasional Pengurus">Operasional Pengurus</option>
+                    <option value="Pengeluaran Lainnya">Pengeluaran Lainnya</option>
+                `;
+            } else {
+                katSelect.innerHTML = `
+                    <option value="Donasi / Sumbangan Warga">Donasi / Sumbangan Warga</option>
+                    <option value="Kas Kegiatan / Acara">Kas Kegiatan / Acara</option>
+                    <option value="Saldo Awal / Lainnya">Saldo Awal / Lainnya</option>
+                `;
+            }
+        };
+
+        window.openTransaksiModal = function() {
+            if (!state.isAdmin) return;
+            document.getElementById('trxJenis').value = 'KELUAR';
+            updateKategoriOptions();
+            document.getElementById('trxNominal').value = '';
+            document.getElementById('trxTanggal').value = getTodayISO();
+            document.getElementById('trxKeterangan').value = '';
+            openModal('modalTransaksi');
+        };
+
+        window.submitTransaksiForm = async function(e) {
+            e.preventDefault();
+            if (!state.isAdmin || !currentUser) return;
+
+            const data = {
+                jenis: document.getElementById('trxJenis').value,
+                kategori: document.getElementById('trxKategori').value,
+                nominal: Number(document.getElementById('trxNominal').value),
+                tanggal: document.getElementById('trxTanggal').value,
+                keterangan: document.getElementById('trxKeterangan').value.trim(),
+                isAutoIpl: false
+            };
+
+            try {
+                await addDoc(getPublicCol('pk13_transaksi'), data);
+                closeModal('modalTransaksi');
+                showToast('Transaksi keuangan berhasil dicatat');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal menyimpan transaksi');
+            }
+        };
+
+        window.confirmDeleteTransaksi = function(trxId, isAutoIpl) {
+            if (!state.isAdmin) return;
+            document.getElementById('confirmTitle').textContent = 'Hapus Catatan Transaksi?';
+            document.getElementById('confirmMessage').textContent = isAutoIpl
+                ? 'Transaksi ini terhubung otomatis dengan pembayaran IPL. Jika dihapus, status IPL warga terkait juga akan dibatalkan.'
+                : 'Catatan transaksi ini akan dihapus permanen dari buku kas.';
+
+            document.getElementById('confirmYesBtn').onclick = async () => {
+                try {
+                    const trx = state.transaksi.find(t => t.id === trxId);
+                    await deleteDoc(getPublicDoc('pk13_transaksi', trxId));
+                    if (trx && trx.iplDocId) {
+                        await deleteDoc(getPublicDoc('pk13_ipl', trx.iplDocId));
+                    }
+                    closeModal('modalConfirm');
+                    showToast('Transaksi dihapus');
+                } catch (err) {
+                    console.error(err);
+                    showToast('Gagal menghapus transaksi');
+                }
+            };
+            openModal('modalConfirm');
+        };
+
+        // ==================== PENGUMUMAN ====================
+
+        window.openPengumumanModal = function() {
+            if (!state.isAdmin) return;
+            document.getElementById('pengumumanInput').value = state.pengumuman;
+            openModal('modalPengumuman');
+        };
+
+        window.submitPengumumanForm = async function(e) {
+            e.preventDefault();
+            if (!state.isAdmin || !currentUser) return;
+            const text = document.getElementById('pengumumanInput').value.trim();
+
+            try {
+                await setDoc(getPublicDoc('pk13_config', 'main'), {
+                    pengumuman: text,
+                    pengumumanUpdated: formatTanggal(getTodayISO())
+                }, { merge: true });
+                closeModal('modalPengumuman');
+                showToast('Pengumuman warga diperbarui');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal memperbarui pengumuman');
+            }
+        };
+
+        // ==================== EXPORT CSV ====================
+
+        window.exportKeuanganCSV = function() {
+            if (state.transaksi.length === 0) {
+                showToast('Belum ada data transaksi untuk diekspor');
+                return;
+            }
+
+            const headers = ['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Pemasukan (Rp)', 'Pengeluaran (Rp)'];
+            const rows = state.transaksi.map(t => {
+                const masuk = t.jenis === 'MASUK' ? t.nominal : 0;
+                const keluar = t.jenis === 'KELUAR' ? t.nominal : 0;
+                return [
+                    t.tanggal,
+                    t.jenis,
+                    `"${(t.kategori || '').replace(/"/g, '""')}"`,
+                    `"${(t.keterangan || '').replace(/"/g, '""')}"`,
+                    masuk,
+                    keluar
+                ].join(',');
+            });
+
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Laporan_Kas_PK13_Blok_D_${getTodayISO()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('File CSV Laporan Kas berhasil diunduh');
+        };
+
+        // Escape HTML helper
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Start App on Window Load
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
